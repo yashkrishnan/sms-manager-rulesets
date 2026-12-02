@@ -1,0 +1,271 @@
+{
+  "version": 2,
+  "locale": "IN",
+  "note": "India-first seed ruleset GENERATED from parse/RuleParser.kt (source of truth). First match wins; senderPattern (when present) scopes the rule by sender id. Loaded on-device; SMS content never leaves the device.",
+  "senders": "See parse/IndiaSenders.kt for the DLT header -> institution registry.",
+  "rules": [
+    {
+      "id": "otp_keyword_first",
+      "category": "OTP",
+      "bodyPattern": "(?:\\bOTP\\b|one[ -]?time\\s*(?:password|pin|code)|verification\\s*code|security\\s*code)\\s*(?:is|:|-|=|code|no\\.?|number)?[\\s:.=-]{0,4}(?<otp>\\d{4,8})",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "OTP_CODE": "otp"
+      },
+      "confidence": 0.95
+    },
+    {
+      "id": "otp_code_first",
+      "category": "OTP",
+      "bodyPattern": "(?<otp>\\d{4,8})\\s+(?:is|as)\\b.{0,30}?(?:\\bOTP\\b|one[ -]?time|verification|code)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "OTP_CODE": "otp"
+      },
+      "confidence": 0.95
+    },
+    {
+      "id": "card_spend",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?)\\s*(?:spent|debited|used).*?card(?:\\s*(?:no\\.?|ending(?:\\s*(?:in|with))?))?\\s*(?<acct>[Xx*]*\\d{2,6}).*?\\bat\\s+(?<merch>[A-Za-z0-9][A-Za-z0-9 &._-]{1,29}?)\\s+on\\b(?:.*?(?:avl\\s*bal|available\\s*bal(?:ance)?|bal)[:\\s]*(?:INR|Rs\\.?|₹)\\s?(?<bal>[\\d,]+(?:\\.\\d{1,2})?))?",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct",
+        "MERCHANT": "merch",
+        "BALANCE": "bal"
+      },
+      "confidence": 0.95,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      }
+    },
+    {
+      "id": "atm_withdrawal",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?)\\s*(?:withdrawn|withdrawal).*?(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6})",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct"
+      },
+      "confidence": 0.95,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      }
+    },
+    {
+      "id": "upi_debit",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?)\\s*debited.*?(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6}).*?\\bUPI\\b(?:.*?\\bto\\s+(?<merch>[A-Za-z0-9][\\w.@ &-]{1,30}?)\\b)?",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct",
+        "MERCHANT": "merch"
+      },
+      "confidence": 0.95,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      }
+    },
+    {
+      "id": "bank_credit",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?)\\s*(?:credited|received|deposited).*?(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6})(?:.*?\\bfrom\\s+(?<merch>[A-Za-z0-9][\\w.@ &-]{1,30}?)\\b)?",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct",
+        "MERCHANT": "merch"
+      },
+      "confidence": 0.95,
+      "constants": {
+        "DIRECTION": "CREDIT"
+      }
+    },
+    {
+      "id": "bill_due",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:bill|amount\\s*due|total\\s*due|min(?:imum)?\\s*(?:amount\\s*)?due).*?(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?).*?\\bdue\\b\\s*(?:on|by|date)?[:\\s]*(?<due>\\d{1,2}[-/ ](?:[A-Za-z]{3,9}|\\d{1,2})(?:[-/ ]\\d{2,4})?)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "DUE_DATE": "due"
+      },
+      "confidence": 0.95
+    },
+    {
+      "id": "telco_recharge",
+      "category": "TRANSACTION",
+      "bodyPattern": "recharge\\s*(?:of)?\\s*(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?).*?(?:success|successful|done|credited|confirmed)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt"
+      },
+      "confidence": 0.95,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      },
+      "senderPattern": "(?i)(?:AIRTEL|R?JIO|VODA|VIMOBI|VICARE|BSNL|\\bIDEA\\b|\\bVI\\b)"
+    },
+    {
+      "id": "telco_expiry",
+      "category": "UPDATE",
+      "bodyPattern": "(?:plan|pack|validity|data|balance)\\b.*?(?:expires?|valid\\s*(?:till|upto|until)|ends?)\\s*(?:on)?[:\\s]*(?<due>\\d{1,2}[-/ ](?:[A-Za-z]{3,9}|\\d{1,2})(?:[-/ ]\\d{2,4})?)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "DUE_DATE": "due"
+      },
+      "confidence": 0.95,
+      "senderPattern": "(?i)(?:AIRTEL|R?JIO|VODA|VIMOBI|VICARE|BSNL|\\bIDEA\\b|\\bVI\\b)"
+    },
+    {
+      "id": "telco_promo",
+      "category": "OFFER",
+      "bodyPattern": "(?:cashback|\\d+%\\s*off|free\\s*data|exclusive\\s*offer|recharge\\s*now|best\\s*offer|special\\s*offer)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {},
+      "confidence": 0.8,
+      "senderPattern": "(?i)(?:AIRTEL|R?JIO|VODA|VIMOBI|VICARE|BSNL|\\bIDEA\\b|\\bVI\\b)"
+    },
+    {
+      "id": "generic_debit_amt_first",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?).{0,40}?(?:debited|spent|paid|deducted).*?(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6})",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct"
+      },
+      "confidence": 0.9,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      }
+    },
+    {
+      "id": "generic_debit_kw_first",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:debited|spent|paid|deducted).*?(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?).*?(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6})",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct"
+      },
+      "confidence": 0.9,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      }
+    },
+    {
+      "id": "generic_debit_acct_first",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6}).{0,40}?(?:debited|deducted).{0,20}?(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct"
+      },
+      "confidence": 0.9,
+      "constants": {
+        "DIRECTION": "DEBIT"
+      }
+    },
+    {
+      "id": "generic_credit_acct_first",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:a/c|acct|account|ac)(?:\\s*no\\.?)?\\s*(?<acct>[Xx*]*\\d{2,6}).{0,40}?(?:credited|deposited).{0,20}?(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt",
+        "ACCOUNT_REF": "acct"
+      },
+      "confidence": 0.9,
+      "constants": {
+        "DIRECTION": "CREDIT"
+      }
+    },
+    {
+      "id": "generic_credit_amt_first",
+      "category": "TRANSACTION",
+      "bodyPattern": "(?:INR|Rs\\.?|₹)\\s?(?<amt>[\\d,]+(?:\\.\\d{1,2})?).{0,40}?(?:credited|received|deposited)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "AMOUNT": "amt"
+      },
+      "confidence": 0.85,
+      "constants": {
+        "DIRECTION": "CREDIT"
+      }
+    },
+    {
+      "id": "otp_late_code",
+      "category": "OTP",
+      "bodyPattern": "\\bOTP\\b.{0,60}?(?:\\bis\\b|:)\\s*(?<otp>\\d{4,8})(?!\\d)(?![.,]\\d)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {
+        "OTP_CODE": "otp"
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "generic_offer",
+      "category": "OFFER",
+      "bodyPattern": "(?:cashback|\\d+%\\s*off|flat\\s*\\d+%|pre-?approved|exclusive\\s*offer|limited\\s*offer|sale\\s*is\\s*live)",
+      "flags": [
+        "IGNORE_CASE",
+        "DOT_MATCHES_ALL"
+      ],
+      "entityGroups": {},
+      "confidence": 0.7
+    }
+  ]
+}
